@@ -2,13 +2,9 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { GraduationCap, Award, BookOpen, Star } from 'lucide-react';
 
-const Hero = () => {
-  const scrollToCalculator = () => {
-    document.getElementById('calculator-section')?.scrollIntoView({ behavior: 'smooth' });
-  };
-
+const Hero = ({ onStart }) => {
   return (
-    <section className="relative min-h-screen flex flex-col items-center justify-center pt-20 pb-10 w-full overflow-hidden">
+    <section className="relative min-h-full flex flex-col items-center justify-center py-10 w-full overflow-hidden">
       
       {/* Floating Icons Background */}
       <div className="absolute inset-0 pointer-events-none">
@@ -39,7 +35,6 @@ const Hero = () => {
           className="relative w-32 h-32 md:w-40 md:h-40 rounded-full p-1 bg-gradient-to-tr from-cyan-400 via-blue-500 to-purple-600 shadow-[0_0_50px_rgba(56,189,248,0.5)] mb-4 flex items-center justify-center"
         >
           <div className="w-full h-full rounded-full overflow-hidden bg-slate-900 flex items-center justify-center relative">
-            {/* The user requested to set their profile picture as the logo. We'll load logo.png from public folder. */}
             <img 
               src="/logo.png" 
               alt="NOVYRAX Logo" 
@@ -89,7 +84,7 @@ const Hero = () => {
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           transition={{ duration: 0.8, ease: "easeOut", delay: 0.3 }}
-          onClick={scrollToCalculator}
+          onClick={onStart}
           className="mt-8 px-8 py-4 bg-white text-slate-900 rounded-full font-bold text-lg shadow-[0_0_30px_rgba(255,255,255,0.3)] hover:shadow-[0_0_50px_rgba(255,255,255,0.5)] transition-shadow duration-300 flex items-center gap-2"
         >
           Start Calculating

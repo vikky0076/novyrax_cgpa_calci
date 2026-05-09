@@ -36,14 +36,29 @@ const CertificateGenerator = ({ cgpa, onClose }) => {
       const canvas = await html2canvas(certificateRef.current, {
         scale: 2,
         useCORS: true,
-        logging: false
+        logging: false,
+        scrollY: -window.scrollY
       });
       const imgData = canvas.toDataURL('image/png');
       const pdf = new jsPDF('landscape', 'mm', 'a4');
-      const pdfWidth = pdf.internal.pageSize.getWidth();
-      const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
       
-      pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = pdf.internal.pageSize.getHeight();
+      
+      const imgWidth = canvas.width;
+      const imgHeight = canvas.height;
+      
+      // Calculate ratio to fit both width and height exactly on the A4 page
+      const ratio = Math.min(pdfWidth / imgWidth, pdfHeight / imgHeight);
+      
+      const targetWidth = imgWidth * ratio;
+      const targetHeight = imgHeight * ratio;
+      
+      // Center the image on the PDF
+      const imgX = (pdfWidth - targetWidth) / 2;
+      const imgY = (pdfHeight - targetHeight) / 2;
+      
+      pdf.addImage(imgData, 'PNG', imgX, imgY, targetWidth, targetHeight);
       pdf.save(`${formData.studentName || 'Student'}_Certificate.pdf`);
     } catch (error) {
       console.error('Error generating PDF:', error);
@@ -69,12 +84,18 @@ const CertificateGenerator = ({ cgpa, onClose }) => {
         exit={{ scale: 0.9, y: 20 }}
         className="relative w-full max-w-4xl bg-slate-900 border border-slate-700 rounded-3xl shadow-2xl overflow-hidden my-8"
       >
-        <button 
-          onClick={onClose}
-          className="absolute top-4 right-4 p-2 bg-slate-800 text-slate-400 hover:text-white rounded-full hover:bg-slate-700 transition-colors z-10"
+        <motion.button 
+          onClick={() => { onClose(); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+          animate={{ y: [0, -5, 0] }}
+          transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute top-4 left-4 px-5 py-2.5 bg-gradient-to-r from-pink-500 via-purple-500 to-cyan-500 text-white rounded-full transition-all z-10 flex items-center gap-2 text-sm font-bold shadow-[0_0_20px_rgba(217,70,239,0.5)] hover:shadow-[0_0_35px_rgba(6,182,212,0.8)] group hover:scale-105 border-2 border-white/20"
         >
-          <X size={20} />
-        </button>
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="group-hover:-translate-y-0.5 transition-transform">
+            <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            <polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+          <span className="hidden sm:inline uppercase tracking-widest text-xs">Home</span>
+        </motion.button>
 
         <div className="p-8 md:p-10">
           {!showPreview ? (
@@ -140,13 +161,13 @@ const CertificateGenerator = ({ cgpa, onClose }) => {
               <div className="w-full overflow-x-auto pb-4 custom-scrollbar flex justify-center">
                 <div 
                   ref={certificateRef}
-                  className="w-[800px] bg-white text-slate-900 relative p-12 shrink-0 shadow-2xl mx-auto overflow-hidden min-h-[600px] flex flex-col"
+                  className="w-[800px] bg-[#ffffff] text-[#0f172a] relative p-12 shrink-0 shadow-2xl mx-auto overflow-hidden min-h-[600px] flex flex-col"
                   style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg width=\'100\' height=\'100\' viewBox=\'0 0 100 100\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cpath d=\'M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z\' fill=\'%23f1f5f9\' fill-opacity=\'0.8\' fill-rule=\'evenodd\'/%3E%3C/svg%3E")' }}
                 >
                   {/* Outer Gold Border */}
                   <div className="absolute inset-4 border-2 border-[#d4af37] pointer-events-none rounded-lg flex flex-col items-center p-2 z-10">
                     {/* Inner Border */}
-                    <div className="w-full h-full border border-[#d4af37] rounded flex flex-col pt-10 pb-8 px-12 relative bg-white/95">
+                    <div className="w-full h-full border border-[#d4af37] rounded flex flex-col pt-10 pb-8 px-12 relative bg-[rgba(255,255,255,0.95)]">
                       
                       {/* Takshashila Watermark Background */}
                       <div className="absolute inset-0 flex items-center justify-center opacity-15 pointer-events-none z-0">
@@ -155,7 +176,7 @@ const CertificateGenerator = ({ cgpa, onClose }) => {
                       
                       {/* Logo / Header */}
                       <div className="flex justify-between items-start mb-6 relative z-10">
-                        <div className="w-20 h-20 rounded-full border border-slate-200 p-1 flex items-center justify-center bg-white shadow-sm overflow-hidden">
+                        <div className="w-20 h-20 rounded-full border border-[#e2e8f0] p-1 flex items-center justify-center bg-[#ffffff] shadow-sm overflow-hidden">
                           <img 
                             src="/logo.png" 
                             alt="Logo" 
@@ -165,18 +186,18 @@ const CertificateGenerator = ({ cgpa, onClose }) => {
                               e.target.src = 'https://ui-avatars.com/api/?name=NOVYRAX&background=ffffff&color=020617&size=512&bold=true'; 
                             }} 
                           />
-                          <div className="hidden text-[10px] font-bold text-slate-400">LOGO</div>
+                          <div className="hidden text-[10px] font-bold text-[#94a3b8]">LOGO</div>
                         </div>
                         <div className="text-right">
-                          <p className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Official Document</p>
-                          <p className="text-xs text-slate-400">Date: {formData.date}</p>
-                          <p className="text-xs text-slate-400">No: {formData.enrollmentNo}</p>
+                          <p className="text-xs font-bold text-[#64748b] uppercase tracking-widest mb-1">Official Document</p>
+                          <p className="text-xs text-[#94a3b8]">Date: {formData.date}</p>
+                          <p className="text-xs text-[#94a3b8]">No: {formData.enrollmentNo}</p>
                         </div>
                       </div>
 
                       {/* Title */}
                       <div className="text-center mb-6 relative z-10">
-                        <h1 className="text-3xl font-serif font-bold text-slate-900 tracking-wider mb-2" style={{ fontFamily: 'Georgia, serif' }}>
+                        <h1 className="text-3xl font-serif font-bold text-[#0f172a] tracking-wider mb-2" style={{ fontFamily: 'Georgia, serif' }}>
                           ACADEMIC PERFORMANCE CERTIFICATE
                         </h1>
                         <div className="w-32 h-1 bg-[#d4af37] mx-auto rounded-full"></div>
@@ -184,30 +205,45 @@ const CertificateGenerator = ({ cgpa, onClose }) => {
 
                       {/* Body */}
                       <div className="text-center flex-1 flex flex-col justify-center relative z-10">
-                        <p className="text-lg text-slate-600 mb-4 italic" style={{ fontFamily: 'Georgia, serif' }}>This is to certify that</p>
-                        <h2 className="text-4xl font-bold text-slate-900 mb-6 border-b border-slate-200 inline-block pb-2 px-8" style={{ fontFamily: 'Georgia, serif' }}>
+                        <p className="text-lg text-[#475569] mb-4 italic" style={{ fontFamily: 'Georgia, serif' }}>This is to certify that</p>
+                        <h2 className="text-4xl font-bold text-[#0f172a] mb-6 border-b border-[#e2e8f0] inline-block pb-2 px-8" style={{ fontFamily: 'Georgia, serif' }}>
                           {formData.studentName || 'Student Name'}
                         </h2>
-                        <p className="text-base text-slate-700 leading-relaxed max-w-2xl mx-auto" style={{ fontFamily: 'Georgia, serif' }}>
+                        <p className="text-base text-[#334155] leading-relaxed max-w-2xl mx-auto" style={{ fontFamily: 'Georgia, serif' }}>
                           from <span className="font-bold">{formData.collegeName || '[College Name]'}</span> has successfully completed academic evaluation in the <span className="font-bold">{formData.department || '[Department]'}</span> department, <span className="font-bold">{formData.degree || '[Degree]'}</span> program for the academic year <span className="font-bold">{formData.academicYear || '[Year]'}</span> (Semester <span className="font-bold">{formData.semester || '[Semester]'}</span>).
                         </p>
                         
                         <div className="mt-8 flex justify-center items-center gap-6">
-                          <div className="px-6 py-3 bg-slate-50 rounded-lg border border-slate-200 z-10 shadow-sm">
-                            <p className="text-xs text-slate-500 uppercase tracking-widest mb-1">Secured CGPA</p>
-                            <p className="text-3xl font-black text-slate-900">{cgpa ? cgpa.toFixed(2) : '0.00'}</p>
+                          <div className="px-6 py-3 bg-[#f8fafc] rounded-lg border border-[#e2e8f0] z-10 shadow-sm">
+                            <p className="text-xs text-[#64748b] uppercase tracking-widest mb-1">Secured CGPA</p>
+                            <p className="text-3xl font-black text-[#0f172a]">{cgpa ? cgpa.toFixed(2) : '0.00'}</p>
                           </div>
                           
-                          {/* PASS Seal */}
+                          {/* Conditional PASS/FAIL Seal */}
                           <div className="relative w-28 h-28 flex items-center justify-center z-10">
-                            <svg className="absolute w-full h-full text-green-500" viewBox="0 0 100 100">
-                              <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="4 2" />
-                              <circle cx="50" cy="50" r="38" fill="currentColor" fillOpacity="0.1" stroke="currentColor" strokeWidth="1" />
-                            </svg>
-                            <div className="text-center z-10 text-green-600 rotate-[-15deg]">
-                              <CheckCircle size={32} className="mx-auto mb-1" />
-                              <p className="font-black text-sm tracking-widest">PASS</p>
-                            </div>
+                            {cgpa >= 5.0 ? (
+                              <>
+                                <svg className="absolute w-full h-full text-[#22c55e]" viewBox="0 0 100 100">
+                                  <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="4 2" />
+                                  <circle cx="50" cy="50" r="38" fill="currentColor" fillOpacity="0.1" stroke="currentColor" strokeWidth="1" />
+                                </svg>
+                                <div className="text-center z-10 text-[#16a34a] rotate-[-15deg]">
+                                  <CheckCircle size={32} className="mx-auto mb-1" />
+                                  <p className="font-black text-sm tracking-widest">PASS</p>
+                                </div>
+                              </>
+                            ) : (
+                              <>
+                                <svg className="absolute w-full h-full text-[#ef4444]" viewBox="0 0 100 100">
+                                  <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="4 2" />
+                                  <circle cx="50" cy="50" r="38" fill="currentColor" fillOpacity="0.1" stroke="currentColor" strokeWidth="1" />
+                                </svg>
+                                <div className="text-center z-10 text-[#dc2626] rotate-[-15deg]">
+                                  <X size={32} className="mx-auto mb-1" />
+                                  <p className="font-black text-sm tracking-widest">FAIL</p>
+                                </div>
+                              </>
+                            )}
                           </div>
                         </div>
                       </div>
